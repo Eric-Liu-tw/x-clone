@@ -2,6 +2,7 @@
   "name": "x-clone",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -9,9 +10,17 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@auth/mongodb-adapter": "^3.11.2",
+    "cloudinary": "^2.10.0",
+    "mongodb": "^6.21.0",
+    "mongoose": "^9.6.3",
     "next": "16.2.7",
+    "next-auth": "^5.0.0-beta.31",
+    "pusher": "^5.3.3",
+    "pusher-js": "^8.5.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# X Clone
 
-## Getting Started
+以 Next.js 打造的 X（Twitter）風格練習專案：Google OAuth 登入、MongoDB 儲存、Cloudinary 媒體、Pusher 即時時間軸，部署於 Vercel。
 
-First, run the development server:
+## 技術棧
+
+| 類別 | 技術 |
+|------|------|
+| 框架 | Next.js (App Router)、TypeScript、Tailwind CSS |
+| 認證 | Auth.js (NextAuth v5)、Google OAuth、@auth/mongodb-adapter |
+| 資料庫 | MongoDB Atlas、Mongoose |
+| 媒體 | Cloudinary（客戶端直傳） |
+| 即時 | Pusher |
+| 部署 | Vercel |
+
+## 功能 (v1)
+
+- Google 登入 / 登出
+- 發文（文字，最多 280 字；可附圖片或影片）
+- 首頁時間軸（新貼文經 Pusher 即時出現）
+- 個人頁（依 `@username` 顯示該使用者貼文）
+
+## 安裝與啟動
+
+### 1. 複製專案
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <your-repo-url>
+cd x-clone
+yarn install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. 環境變數
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+填寫 `.env.local` 中所有變數。`AUTH_SECRET` 可用：
 
-## Learn More
+```bash
+openssl rand -base64 32
+```
 
-To learn more about Next.js, take a look at the following resources:
+### 3. 外部服務設定
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+#### MongoDB Atlas
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. 建立 Cluster 與 Database User
+2. 取得連線字串，填入 `MONGODB_URI`
+3. Network Access → 允許 `0.0.0.0/0`（開發/ Vercel 部署）
 
-## Deploy on Vercel
+#### Google OAuth
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. [Google Cloud Console](https://console.cloud.google.com/) 建立 OAuth 2.0 用戶端
+2. 授權重新導向 URI：
+   - 本地：`http://localhost:3000/api/auth/callback/google`
+   - 正式：`https://<your-domain>/api/auth/callback/google`
+3. 填入 `GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+#### Cloudinary
+
+1. 建立 **unsigned** Upload Preset
+2. 填入 `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`、`NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET`
+
+#### Pusher
+
+1. 建立 App，取得 App ID、Key、Secret、Cluster
+2. `PUSHER_KEY` 與 `NEXT_PUBLIC_PUSHER_KEY` 通常相同
+3. `PUSHER_CLUSTER` 與 `NEXT_PUBLIC_PUSHER_CLUSTER` 相同
+
+### 4. 開發伺服器
+
+```bash
+yarn dev
+```
+
+瀏覽 http://localhost:3000
+
+## 部署 (Vercel)
+
+1. 將專案推送到 GitHub
+2. 在 Vercel Import 專案
+3. 於 Project Settings → Environment Variables 填入與 `.env.example` 相同的變數
+4. `AUTH_URL` 設為正式網域（例如 `https://your-app.vercel.app`）
+5. Google OAuth 重新導向 URI 加入正式網域 callback
+
+### 注意事項
+
+- **MongoDB**：務必使用專案內 Mongoose 全域快取連線，勿在每次請求新建連線。
+- **Pusher**：免費方案有連線數與訊息量限制；未設定時發文仍可用，僅無即時更新。
+- **Cloudinary**：建議限制 preset 允許的格式與大小；影片轉碼為非同步。
+
+## 專案結構
+
+```
+src/
+  app/          # 路由與 API
+  features/     # auth, post, timeline, media, realtime, user
+  components/   # 共用 UI
+  lib/          # db, auth, mongodb-client
+```
+
+各層目錄含 `AGENTS.md`，說明子資料夾用途（供 Cursor 上下文）。
+
+開發進度詳見 [PROJECT.md](./PROJECT.md)。
+
+## 未來規劃
+
+- 按讚、轉推、回覆串
+- 追蹤 / 粉絲與個人化 Feed
+- 搜尋、通知
+- 無限捲動與分頁優化
+
+## 授權
+
+MIT（練習專案，請勿用於冒充官方 X/Twitter 服務）
