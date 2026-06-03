@@ -36,11 +36,17 @@ yarn install
 cp .env.example .env.local
 ```
 
-填寫 `.env.local` 中所有變數。`AUTH_SECRET` 可用：
+填寫 `.env.local` 中所有變數：
 
-```bash
-openssl rand -base64 32
-```
+| 變數 | 說明 |
+|------|------|
+| `AUTH_SECRET` | `openssl rand -base64 32` 自行產生 |
+| `AUTH_URL` | 本機 `http://localhost:3000`；Vercel 改為正式網域 |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | [Google Cloud Console](https://console.cloud.google.com/) OAuth |
+| `MONGODB_URI` | [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) 連線字串 |
+| `PUSHER_*` | [Pusher](https://pusher.com/) App Keys |
+| `NEXT_PUBLIC_PUSHER_KEY` / `NEXT_PUBLIC_PUSHER_CLUSTER` | 通常與 `PUSHER_KEY`、`PUSHER_CLUSTER` 相同 |
+| `NEXT_PUBLIC_CLOUDINARY_*` | [Cloudinary](https://cloudinary.com/) cloud name 與 unsigned upload preset |
 
 ### 3. 外部服務設定
 
@@ -100,10 +106,6 @@ src/
   components/   # 共用 UI
   lib/          # db, auth, mongodb-client
 ```
-
-各層目錄含 `AGENTS.md`，說明子資料夾用途（供 Cursor 上下文）。
-
-開發進度詳見 [PROJECT.md](./PROJECT.md)。
 
 ## 未來規劃
 
